@@ -53,6 +53,7 @@
 - ✅ F89 Voice sous-chef in cooking mode [Hook]
 - ✅ F90 Meal timing orchestrator [Vibe]
 - ✅ F91 Password complexity policy + admin-forced password change [Core]
+- ✅ F95 Report an error form [Core]
 
 ## 🛠 Planned / In Progress
 
@@ -286,6 +287,8 @@ F22. **Health check API** [Core] — GET /api/health returns DB connectivity and
 F23. **Sitemap + robots.txt + OpenGraph image** [Core] — Static sitemap for public pages; custom OG image for social sharing; robots.txt. (Feasibility: built)
 
 - ✅ F91. **Password complexity policy + admin-forced password change** [Core] — Server-authoritative `passwordSchema`/`validatePassword()` (12–128 chars, mixed case, digit, symbol, deny-list, no email/name embedding, no repeated/sequential runs) enforced at signup, reset-password, and change-password; live checklist + strength meter on every password form. Admin can flag any user "Require password change" from `/admin/users`, which forces `/change-password` on next authenticated request via the `(app)`/`(admin)` layouts. (Feasibility: built)
+
+F95. ✅ **Report an error form** [Core] — Public `/report` page, linked as "Report an error" from every public footer and the app footer (carries the current page via `?from=`). Anyone, signed in or not, flags wrong allergen/ingredient/recipe content or a broken feature; the page says plainly that wrong allergen data is the top priority and a person checks every report. Rate-limited per IP, honeypot-protected, stored as `ErrorReport` rows and emailed to `ADMIN_EMAIL`. No AI processing of reports, by design. Admins triage at `/admin/reports` (filter by status/kind, set status, internal note). Reachable while the coming-soon gate is on and by unverified accounts. (Feasibility: built)
 
 ---
 

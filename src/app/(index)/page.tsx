@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { JsonLd } from '@/components/json-ld'
 import { AllergyAwarenessNotice } from '@/components/allergy-awareness-notice'
 import { CopyrightNotice } from '@/components/copyright-notice'
+import { ReportErrorLink } from '@/components/report/report-error-link'
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ingredientbot.com'
 
@@ -179,12 +180,13 @@ export default function LandingPage() {
           <span className="font-semibold text-foreground">IngredientBot</span>
         </div>
         <p>AI-powered recipe assistant. Cook smarter, eat better.</p>
-        <div className="flex items-center justify-center gap-4 mt-3">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-3">
           <Link href="/what-can-i-make" className="hover:text-foreground transition-colors">What can I make?</Link>
           <Link href="/recipes" className="hover:text-foreground transition-colors">Recipes</Link>
           <Link href="/ingredients" className="hover:text-foreground transition-colors">Ingredients</Link>
           <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
           <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
+          <ReportErrorLink />
         </div>
         <CopyrightNotice className="mt-3" />
       </footer>

@@ -10,6 +10,7 @@ import { ChefHat, ArrowRight, Clock, UtensilsCrossed } from 'lucide-react'
 import { AllergyAwarenessNotice } from '@/components/allergy-awareness-notice'
 import { CopyrightNotice } from '@/components/copyright-notice'
 import { formatDuration } from '@/lib/recipe-format'
+import { ReportErrorLink } from '@/components/report/report-error-link'
 
 export interface RecipeCardData {
   publicSlug: string | null
@@ -91,11 +92,12 @@ export function BrowseShell({ children }: { children: React.ReactNode }) {
 
       <footer className="border-t border-border py-6 text-center text-sm text-muted-foreground">
         <AllergyAwarenessNotice className="mb-5 px-4" />
-        <div className="flex items-center justify-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
           <Link href="/ingredients" className="hover:text-foreground transition-colors">Ingredients</Link>
           <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
           <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
+          <ReportErrorLink />
         </div>
         <CopyrightNotice className="mt-3" />
       </footer>

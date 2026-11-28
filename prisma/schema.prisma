@@ -606,3 +606,23 @@ model Allergen {
   @@index([published])
   @@map("allergens")
 }
+
+// "Report an error" form (/report → /admin/reports). Wrong allergen or ingredient
+// data is the report that matters most here. userId is a plain column, not a
+// relation: a report must outlive the account that filed it.
+model ErrorReport {
+  id        String   @id @default(cuid())
+  kind      String // "content" | "bug"
+  pageUrl   String?  @map("page_url")
+  message   String
+  email     String?
+  userId    String?  @map("user_id")
+  userAgent String?  @map("user_agent")
+  status    String   @default("new") // "new" | "triaged" | "fixed" | "dismissed"
+  adminNote String?  @map("admin_note")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([status, createdAt(sort: Desc)])
+  @@map("error_reports")
+}

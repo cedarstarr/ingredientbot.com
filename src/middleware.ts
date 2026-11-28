@@ -111,6 +111,11 @@ const PUBLIC_PATHS = [
   // the entire funnel this feature exists to feed.
   '/what-can-i-make',
   '/api/search',
+  // Report-an-error form + its POST. Anonymous visitors must be able to flag a
+  // wrong allergen or ingredient entry without an account. The API is still under
+  // the global /api floor above plus its own reportLimiter.
+  '/report',
+  '/api/report',
 ]
 
 async function handle(request: NextAuthRequest) {
@@ -187,7 +192,7 @@ async function handle(request: NextAuthRequest) {
     }
   }
 
-  if (process.env.COMING_SOON === 'true' && !pathname.startsWith('/api/') && pathname !== '/coming-soon' && pathname !== '/robots.txt' && pathname !== '/sitemap.xml' && pathname !== '/login' && !request.auth?.user?.isAdmin) {
+  if (process.env.COMING_SOON === 'true' && !pathname.startsWith('/api/') && pathname !== '/coming-soon' && pathname !== '/robots.txt' && pathname !== '/sitemap.xml' && pathname !== '/login' && pathname !== '/report' && !request.auth?.user?.isAdmin) {
     const url = request.nextUrl.clone()
     url.pathname = '/coming-soon'
     url.search = ''
@@ -238,7 +243,10 @@ async function handle(request: NextAuthRequest) {
       // change-password flow must stay reachable rather than looping the user
       // toward /verify-email first (mustChangePassword is only ever cleared here).
       path.startsWith('/change-password') ||
-      path.startsWith('/api/user/password')
+      path.startsWith('/api/user/password') ||
+      // An unverified account can still report a wrong allergen entry.
+      path === '/report' ||
+      path === '/api/report'
     if (!isVerifyEmailPath) {
       return addSecurityHeaders(NextResponse.redirect(new URL('/verify-email', request.url)), requestId, csp)
     }

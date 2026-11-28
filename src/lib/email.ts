@@ -164,3 +164,24 @@ export async function sendAccountDeletedEmail(email: string, name?: string) {
     html,
   })
 }
+
+// Report-an-error notice to ops. ADMIN_EMAIL unset → skip (the row is already
+// saved and visible at /admin/reports; the email is a nudge, not the record).
+export async function sendErrorReportNotification(report: {
+  kind: 'content' | 'bug'
+  pageUrl: string | null
+  message: string
+  email: string | null
+}) {
+  const to = process.env.ADMIN_EMAIL
+  if (!to) return { sent: false as const }
+  const html = `
+    <h1>New error report: ${report.kind}</h1>
+    <p><strong>Page:</strong> ${report.pageUrl ? escapeHtml(report.pageUrl) : '(not given)'}</p>
+    <p><strong>Reporter:</strong> ${report.email ? escapeHtml(report.email) : '(anonymous)'}</p>
+    <p><strong>Message:</strong></p>
+    <p>${escapeHtml(report.message).replace(/\n/g, '<br/>')}</p>
+    <p><a href="https://ingredientbot.com/admin/reports">Review in admin &rarr;</a></p>
+  `
+  return sendEmail({ to, subject: `[ingredientbot.com] Error report: ${report.kind}`, html })
+}

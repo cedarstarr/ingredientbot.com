@@ -6,6 +6,7 @@ import { ChefHat, ArrowRight } from 'lucide-react'
 import { IngredientIndexClient } from '@/components/ingredients/ingredient-index-client'
 import { AllergyAwarenessNotice } from '@/components/allergy-awareness-notice'
 import { CopyrightNotice } from '@/components/copyright-notice'
+import { ReportErrorLink } from '@/components/report/report-error-link'
 
 export const revalidate = 3600
 
@@ -65,11 +66,12 @@ export default async function IngredientsIndexPage() {
 
       <footer className="border-t border-border py-6 text-center text-sm text-muted-foreground">
         <AllergyAwarenessNotice className="mb-5 px-4" />
-        <div className="flex items-center justify-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
           <Link href="/recipes" className="hover:text-foreground transition-colors">Recipes</Link>
           <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
           <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
+          <ReportErrorLink />
         </div>
         <CopyrightNotice className="mt-3" />
       </footer>
