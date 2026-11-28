@@ -2,13 +2,14 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Shield, Users, ScrollText, Bug, Terminal, ChevronLeft } from 'lucide-react'
+import { Shield, Users, ScrollText, Bug, Terminal, ChevronLeft, Flag } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const ADMIN_NAV = [
   { href: '/admin', label: 'Overview', icon: Shield, exact: true },
   { href: '/admin/users', label: 'Users', icon: Users, exact: false },
   { href: '/admin/audit-logs', label: 'Audit Logs', icon: ScrollText, exact: false },
+  { href: '/admin/reports', label: 'Reports', icon: Flag, exact: false },
   { href: '/admin/scripts', label: 'Scripts', icon: Terminal, exact: false },
   { href: '/admin/ai-debug', label: 'AI Debug', icon: Bug, exact: false },
 ]

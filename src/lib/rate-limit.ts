@@ -129,7 +129,19 @@ const _searchRatelimit = redis
     })
   : null
 
+// Public report-an-error form. Per IP, 5 an hour — enough for a reader flagging a
+// few wrong entries, tight enough that the ops inbox cannot be flooded.
+const _reportRatelimit = redis
+  ? new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(5, '1 h'),
+      prefix: 'rl:route:report',
+      analytics: false,
+    })
+  : null
+
 export const authLimiter = makeLimiter(_authRatelimit)
+export const reportLimiter = makeLimiter(_reportRatelimit)
 export const aiLimiter = makeLimiter(_aiRatelimit)
 export const formLimiter = makeLimiter(_formRatelimit)
 export const searchLimiter = makeLimiter(_searchRatelimit)
