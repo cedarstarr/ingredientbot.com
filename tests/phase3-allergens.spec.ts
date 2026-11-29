@@ -21,9 +21,12 @@ test.describe('Allergen reference', () => {
 
     await expect(page.getByRole('main').getByTestId('allergens-index-heading')).toBeVisible()
 
-    const cards = page.getByTestId('allergens-index-card')
-    const emptyState = page.getByTestId('allergens-empty-state')
-    await expect(cards.first().or(emptyState)).toBeVisible()
+    // Scoped through <main>: the route has a loading.tsx, so an early-closed SSR
+    // stream can leave a hidden doubled copy under <body> (strict-mode violation).
+    const main = page.getByRole('main')
+    const cards = main.getByTestId('allergens-index-card')
+    const emptyState = main.getByTestId('allergens-empty-state')
+    await expect(cards.nth(0).or(emptyState)).toBeVisible()
 
     // The site-wide allergen disclaimer must render on every page of this
     // feature — assert it's present regardless of whether any rows exist.
