@@ -165,7 +165,7 @@ export async function sendAccountDeletedEmail(email: string, name?: string) {
   })
 }
 
-// Report-an-error notice to ops. ADMIN_EMAIL unset → skip (the row is already
+// Report-an-error notice to ops: REPORT_NOTIFY_EMAIL (support@), else ADMIN_EMAIL. Both unset → skip (the row is already
 // saved and visible at /admin/reports; the email is a nudge, not the record).
 export async function sendErrorReportNotification(report: {
   kind: 'content' | 'bug'
@@ -173,7 +173,7 @@ export async function sendErrorReportNotification(report: {
   message: string
   email: string | null
 }) {
-  const to = process.env.ADMIN_EMAIL
+  const to = process.env.REPORT_NOTIFY_EMAIL?.trim() || process.env.ADMIN_EMAIL
   if (!to) return { sent: false as const }
   const html = `
     <h1>New error report: ${report.kind}</h1>
