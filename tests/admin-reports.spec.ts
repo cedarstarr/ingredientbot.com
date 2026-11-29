@@ -1,14 +1,12 @@
 /**
  * /admin/reports — error report triage.
  *
- * The staging test user is not an admin, so the gate is always tested. The
- * admin-only tests run only when E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD are set
- * and skip otherwise (no admin credentials are seeded for the suite).
+ * The gate is tested signed-out and as test@test.com (not an admin). The
+ * admin-content tests run as e2e-admin@test.com, whose storageState
+ * tests/global-setup.ts writes; global setup fails loudly if that sign-in fails.
  */
 import { test, expect } from '@playwright/test'
-
-const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL
-const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD
+import { ADMIN_AUTH_FILE } from './global-setup'
 
 test.describe('Admin reports — unauthenticated', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
@@ -32,17 +30,8 @@ test.describe('Admin reports — authenticated non-admin', () => {
 })
 
 test.describe('Admin reports — admin', () => {
-  test.use({ storageState: { cookies: [], origins: [] } })
+  test.use({ storageState: ADMIN_AUTH_FILE })
   test.setTimeout(60000)
-  test.skip(!ADMIN_EMAIL || !ADMIN_PASSWORD, 'E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD not set')
-
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/login')
-    await page.getByLabel(/email/i).fill(ADMIN_EMAIL!)
-    await page.getByLabel(/password/i).fill(ADMIN_PASSWORD!)
-    await page.getByRole('button', { name: /sign in/i }).click()
-    await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 20_000 })
-  })
 
   test('shows heading, filters and the table or empty state', async ({ page }) => {
     await page.goto('/admin/reports')

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { prisma } from '@/lib/prisma'
+import { getAllergenBySlug, getIngredientsWithAllergen } from '@/lib/public-content-cache'
 import { cache } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -24,10 +24,9 @@ interface Props {
   params: Promise<{ slug: string }>
 }
 
-// cache() deduplicates the DB call between generateMetadata and the page render
-const getAllergen = cache((slug: string) =>
-  prisma.allergen.findUnique({ where: { slug } }),
-)
+// cache() deduplicates the DB call between generateMetadata and the page render;
+// the read itself is cached across requests in the data layer (FOU-852).
+const getAllergen = cache((slug: string) => getAllergenBySlug(slug))
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ingredientbot.com'
 
@@ -78,12 +77,7 @@ export default async function AllergenDetailPage({ params }: Props) {
 
   // Cross-link into the ingredient glossary — the whole point of Link
   // targets matching Ingredient.allergenProfile is that this join works.
-  const relatedIngredients = await prisma.ingredient.findMany({
-    where: { allergenProfile: { has: slug } },
-    select: { slug: true, name: true },
-    orderBy: { name: 'asc' },
-    take: 12,
-  })
+  const relatedIngredients = await getIngredientsWithAllergen(slug)
 
   const definedTermJsonLd = {
     '@context': 'https://schema.org',

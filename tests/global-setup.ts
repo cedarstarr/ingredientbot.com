@@ -9,13 +9,20 @@
  *    timeouts that cause flaky failures.
  */
 
-import { chromium } from '@playwright/test'
+import { chromium, type Browser } from '@playwright/test'
 import * as path from 'path'
 import * as fs from 'fs'
 
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3010'
 
 export const AUTH_FILE = path.join(process.cwd(), 'playwright', '.auth', 'user.json')
+// Staging-only admin seeded by scripts/seed-test-user.ts (via /build-seed).
+export const ADMIN_AUTH_FILE = path.join(process.cwd(), 'playwright', '.auth', 'admin.json')
+
+const USERS = [
+  { email: 'test@test.com', file: AUTH_FILE },
+  { email: 'e2e-admin@test.com', file: ADMIN_AUTH_FILE },
+]
 
 export default async function globalSetup() {
   // Ensure the auth directory exists
@@ -25,6 +32,16 @@ export default async function globalSetup() {
   }
 
   const browser = await chromium.launch()
+  try {
+    for (const user of USERS) {
+      await signIn(browser, user.email, user.file)
+    }
+  } finally {
+    await browser.close()
+  }
+}
+
+async function signIn(browser: Browser, email: string, file: string) {
   const context = await browser.newContext()
   const page = await context.newPage()
 
@@ -35,7 +52,7 @@ export default async function globalSetup() {
     for (let attempt = 1; attempt <= AUTH_ATTEMPTS; attempt++) {
       try {
         await page.goto(`${BASE_URL}/login`)
-        await page.getByLabel(/email/i).fill('test@test.com')
+        await page.getByLabel(/email/i).fill(email)
         await page.getByLabel(/password/i).fill('Test1234!')
         await page.getByRole('button', { name: /sign in|log in/i }).click()
 
@@ -43,8 +60,8 @@ export default async function globalSetup() {
         // because the Railway DB proxy (PgBouncer) needs to establish a connection
         await page.waitForURL(/\/(kitchen|dashboard)/, { timeout: 120000, waitUntil: 'commit' })
 
-        await context.storageState({ path: AUTH_FILE })
-        console.error(`[global-setup] Auth state saved to ${AUTH_FILE}`)
+        await context.storageState({ path: file })
+        console.error(`[global-setup] Auth state for ${email} saved to ${file}`)
         break
       } catch (err) {
         if (attempt === AUTH_ATTEMPTS) {
@@ -54,7 +71,7 @@ export default async function globalSetup() {
           // page, 3 retries each, until the suite blew its wall-clock cap and
           // emitted no report at all (2026-08-22: shkdwn + matchmymajor).
           throw new Error(
-            `[global-setup] authentication failed after ${AUTH_ATTEMPTS} attempts: ${
+            `[global-setup] authentication as ${email} failed after ${AUTH_ATTEMPTS} attempts: ${
               err instanceof Error ? err.message : String(err)
             }`
           )
@@ -64,6 +81,6 @@ export default async function globalSetup() {
       }
     }
   } finally {
-    await browser.close()
+    await context.close()
   }
 }

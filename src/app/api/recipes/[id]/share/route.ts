@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { invalidatePublicRecipe } from '@/lib/public-content-cache'
 
 // Generate a short unique slug using cuid-style randomness without external deps
 function generateSlug(): string {
@@ -39,6 +40,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       where: { id },
       data: { isPublic: true, publicSlug: slug },
     })
+    // A slug that 404'd while private may be cached as null (FOU-852).
+    invalidatePublicRecipe(slug)
 
     // Prefer NEXT_PUBLIC_SITE_URL — the host header is attacker-controlled in some hosting
     // configs (Host header injection) and could be used to mint share links pointing at a
@@ -63,7 +66,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   try {
     const recipe = await prisma.recipe.findFirst({
       where: { id, userId: session.user.id },
-      select: { id: true },
+      select: { id: true, publicSlug: true },
     })
     if (!recipe) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
@@ -71,6 +74,8 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
       where: { id },
       data: { isPublic: false, publicSlug: null },
     })
+    // A revoked link must stop serving now, not when the hour-long cache lapses (FOU-852).
+    invalidatePublicRecipe(recipe.publicSlug)
     return NextResponse.json({ revoked: true })
   } catch {
     return NextResponse.json({ error: 'Failed to revoke share' }, { status: 500 })
