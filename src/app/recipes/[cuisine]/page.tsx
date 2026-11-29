@@ -8,7 +8,10 @@ import { BrowseShell, RecipeCard, EmptyState } from '@/components/recipes/browse
 import { OTHER_CUISINE_LABEL, slugifyCuisine } from '@/lib/recipe-format'
 
 // FOU-466: no `revalidate` — the root layout's headers()/cookies() reads force
-// every route dynamic (FOU-431), so it could never take effect here.
+// every route dynamic (FOU-431), so it could never take effect here. No
+// generateStaticParams either: an empty list marks the route ● SSG, and every
+// request then 500s with DYNAMIC_SERVER_USAGE (same bug as /allergens/[slug]).
+export const dynamic = 'force-dynamic'
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ingredientbot.com'
 const publicWhere = { isPublic: true as const, publicSlug: { not: null } }
@@ -40,17 +43,6 @@ const resolveCuisine = cache(async (slug: string): Promise<{ label: string; dbVa
   }
   return null
 })
-
-export async function generateStaticParams(): Promise<{ cuisine: string }[]> {
-  const groups = await prisma.recipe.groupBy({
-    by: ['cuisine'],
-    where: publicWhere,
-    _count: { _all: true },
-  })
-
-  const slugs = new Set(groups.map((g) => slugifyCuisine(g.cuisine ?? OTHER_CUISINE_LABEL)))
-  return Array.from(slugs).map((cuisine) => ({ cuisine }))
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { cuisine: slug } = await params

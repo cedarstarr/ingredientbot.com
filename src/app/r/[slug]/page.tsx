@@ -15,24 +15,13 @@ import { allergenLabel } from '@/lib/allergens'
 import { formatDuration, isIngredientHeading } from '@/lib/recipe-format'
 import { ReportErrorLink } from '@/components/report/report-error-link'
 
-export const revalidate = 3600
-
-// chose 100 newest over all ~1000: each prerendered page is a build-time DB read, and the
-// long tail renders on first hit and caches via ISR anyway (dynamicParams stays true).
-// Same isPublic/publicSlug gate as sitemap.ts. DB unreachable at build -> [] -> on-demand ISR.
-export async function generateStaticParams(): Promise<{ slug: string }[]> {
-  try {
-    const recipes = await prisma.recipe.findMany({
-      where: { isPublic: true, publicSlug: { not: null } },
-      select: { publicSlug: true },
-      orderBy: { updatedAt: 'desc' },
-      take: 100,
-    })
-    return recipes.flatMap((r) => (r.publicSlug ? [{ slug: r.publicSlug }] : []))
-  } catch {
-    return []
-  }
-}
+// FOU-707 follow-up: no ISR here. The root layout reads headers() for the CSP nonce
+// (HARD rule: every login site enforces a nonce), so this route can never be static.
+// With `revalidate` + generateStaticParams, a build whose params list came back empty
+// (no published rows, or DB unreachable) marked the route ● SSG; every request then
+// rendered as on-demand ISR, hit headers() and 500'd with DYNAMIC_SERVER_USAGE,
+// even for slugs that should 404. force-dynamic makes per-request rendering explicit.
+export const dynamic = 'force-dynamic'
 
 interface Props {
   params: Promise<{ slug: string }>
