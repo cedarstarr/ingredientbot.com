@@ -12,20 +12,13 @@ import { CopyrightNotice } from '@/components/copyright-notice'
 import { JsonLd } from '@/components/json-ld'
 import { ReportErrorLink } from '@/components/report/report-error-link'
 
-export const revalidate = 3600
-
-// Same `published: true` gate as sitemap.ts (FOU-591: none are published on production yet,
-// so this returns [] there). At most 15 rows. DB unreachable at build -> [] -> on-demand ISR.
-export async function generateStaticParams(): Promise<{ slug: string }[]> {
-  try {
-    return await prisma.allergen.findMany({
-      where: { published: true },
-      select: { slug: true },
-    })
-  } catch {
-    return []
-  }
-}
+// FOU-707 follow-up: no ISR here. The root layout reads headers() for the CSP nonce
+// (HARD rule: every login site enforces a nonce), so this route can never be static.
+// With `revalidate` + generateStaticParams, a build whose params list came back empty
+// (no published rows, or DB unreachable) marked the route ● SSG; every request then
+// rendered as on-demand ISR, hit headers() and 500'd with DYNAMIC_SERVER_USAGE,
+// even for slugs that should 404. force-dynamic makes per-request rendering explicit.
+export const dynamic = 'force-dynamic'
 
 interface Props {
   params: Promise<{ slug: string }>
