@@ -1,11 +1,10 @@
 import { notFound } from 'next/navigation'
-import { prisma } from '@/lib/prisma'
+import { resolvePublicCuisine, getPublicRecipesByCuisine } from '@/lib/public-content-cache'
 import { cache } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { BrowseShell, RecipeCard, EmptyState } from '@/components/recipes/browse-shell'
-import { OTHER_CUISINE_LABEL, slugifyCuisine } from '@/lib/recipe-format'
 
 // FOU-466: no `revalidate` — the root layout's headers()/cookies() reads force
 // every route dynamic (FOU-431), so it could never take effect here. No
@@ -14,35 +13,14 @@ import { OTHER_CUISINE_LABEL, slugifyCuisine } from '@/lib/recipe-format'
 export const dynamic = 'force-dynamic'
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ingredientbot.com'
-const publicWhere = { isPublic: true as const, publicSlug: { not: null } }
 
 interface Props {
   params: Promise<{ cuisine: string }>
 }
 
-/**
- * `cuisine` is free-text from the AI seeder, not an enum, so a URL slug can't
- * be reversed back to the exact stored string (casing, punctuation) by formula.
- * Resolve it against the actual distinct values instead — a small, cheap query
- * (a handful of cuisines exist today) that also doubles as the unknown-slug
- * gate for notFound(). `cache()` dedupes this between generateMetadata and the
- * page render, same pattern as /allergens/[slug] and /ingredients/[slug].
- */
-const resolveCuisine = cache(async (slug: string): Promise<{ label: string; dbValue: string | null } | null> => {
-  const groups = await prisma.recipe.groupBy({
-    by: ['cuisine'],
-    where: publicWhere,
-    _count: { _all: true },
-  })
-
-  for (const g of groups) {
-    const label = g.cuisine ?? OTHER_CUISINE_LABEL
-    if (slugifyCuisine(label) === slug) {
-      return { label, dbValue: g.cuisine }
-    }
-  }
-  return null
-})
+// cache() dedupes between generateMetadata and the page render; the reads are
+// cached across requests in the data layer (FOU-852).
+const resolveCuisine = cache((slug: string) => resolvePublicCuisine(slug))
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { cuisine: slug } = await params
@@ -70,25 +48,7 @@ export default async function RecipesCuisinePage({ params }: Props) {
   // (which is a legitimate empty state, handled by EmptyState below).
   if (!resolved) notFound()
 
-  // chose a 120 cap over offset pagination because no cuisine is near that
-  // size today; revisit with cursor pagination if a cuisine outgrows it.
-  const recipes = await prisma.recipe.findMany({
-    where: {
-      ...publicWhere,
-      cuisine: resolved.dbValue,
-    },
-    select: {
-      publicSlug: true,
-      title: true,
-      description: true,
-      cuisine: true,
-      difficulty: true,
-      prepTimeMin: true,
-      cookTimeMin: true,
-    },
-    orderBy: { updatedAt: 'desc' },
-    take: 120,
-  })
+  const recipes = await getPublicRecipesByCuisine(resolved.dbValue)
 
   return (
     <BrowseShell>

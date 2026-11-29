@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { invalidatePublicRecipe } from '@/lib/public-content-cache'
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth()
@@ -59,11 +60,13 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     // Ownership check only — select id to avoid loading full recipeData JSON + rawText
     const recipe = await prisma.recipe.findFirst({
       where: { id, userId: session.user.id },
-      select: { id: true },
+      select: { id: true, publicSlug: true },
     })
     if (!recipe) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
     await prisma.recipe.delete({ where: { id } })
+    // A deleted shared recipe must stop serving now (FOU-852).
+    if (recipe.publicSlug) invalidatePublicRecipe(recipe.publicSlug)
     return NextResponse.json({ message: 'Deleted' })
   } catch {
     return NextResponse.json({ error: 'Failed to delete recipe' }, { status: 500 })

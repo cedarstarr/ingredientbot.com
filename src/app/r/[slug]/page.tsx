@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { prisma } from '@/lib/prisma'
+import { getPublicRecipe, getRelatedPublicRecipes } from '@/lib/public-content-cache'
 import { cache } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -27,17 +27,16 @@ interface Props {
   params: Promise<{ slug: string }>
 }
 
-// cache() deduplicates the DB call between generateMetadata and the page render within the same request
-const getPublicRecipe = cache((slug: string) =>
-  prisma.recipe.findUnique({ where: { publicSlug: slug, isPublic: true } })
-)
+// cache() deduplicates the DB call between generateMetadata and the page render within the same request;
+// the read itself is cached across requests in the data layer (FOU-852).
+const getRecipe = cache((slug: string) => getPublicRecipe(slug))
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ingredientbot.com'
 
 // Generate OG metadata for social sharing previews
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const recipe = await getPublicRecipe(slug)
+  const recipe = await getRecipe(slug)
 
   if (!recipe) return { title: 'Recipe Not Found' }
 
@@ -66,30 +65,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PublicRecipePage({ params }: Props) {
   const { slug } = await params
 
-  const recipe = await getPublicRecipe(slug)
+  const recipe = await getRecipe(slug)
 
   if (!recipe) notFound()
 
   // One query — related public recipes for the cross-link strip (same cuisine
   // when known, newest otherwise). Gives share pages internal links to /recipes.
-  const related = await prisma.recipe.findMany({
-    where: {
-      isPublic: true,
-      publicSlug: { not: null },
-      id: { not: recipe.id },
-      ...(recipe.cuisine ? { cuisine: recipe.cuisine } : {}),
-    },
-    select: {
-      publicSlug: true,
-      title: true,
-      cuisine: true,
-      difficulty: true,
-      prepTimeMin: true,
-      cookTimeMin: true,
-    },
-    orderBy: { updatedAt: 'desc' },
-    take: 4,
-  })
+  const related = await getRelatedPublicRecipes(recipe.id, recipe.cuisine)
 
   // recipeData is typed as Json in Prisma — cast to known shape
   const data = recipe.recipeData as {

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { prisma } from '@/lib/prisma'
+import { getPublishedIngredient } from '@/lib/public-content-cache'
 import { cache } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -31,9 +31,8 @@ interface Props {
 // recipe ingredients, with no encyclopedia prose until
 // scripts/seed-ingredient-ai.ts writes one. Serving those as glossary pages
 // would publish a few dozen empty, thin-content URLs.
-const getIngredient = cache((slug: string) =>
-  prisma.ingredient.findFirst({ where: { slug, description: { not: null } } }),
-)
+// The read itself is cached across requests in the data layer (FOU-852).
+const getIngredient = cache((slug: string) => getPublishedIngredient(slug))
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ingredientbot.com'
 
