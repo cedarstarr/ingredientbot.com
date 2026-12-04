@@ -19,6 +19,7 @@
     "@ai-sdk/anthropic": "^4.0.102",
     "@ai-sdk/cerebras": "^3.0.90",
     "@ai-sdk/google": "^4.0.117",
+    "@ai-sdk/groq": "^4.0.81",
     "@ai-sdk/openai-compatible": "^3.0.90",
     "@ai-sdk/provider": "^4.0.37",
     "@auth/prisma-adapter": "^2.11.2",
@@ -73,7 +74,6 @@
     ]
   },
   "devDependencies": {
-    "@ai-sdk/groq": "^4.0.81",
     "@playwright/test": "^1.64.1",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",

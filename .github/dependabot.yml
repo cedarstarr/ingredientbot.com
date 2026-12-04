@@ -7,6 +7,10 @@ updates:
       interval: "monthly"
     open-pull-requests-limit: 10
     ignore:
+      # @sentry/nextjs >=11.13 fails Vercel builds ("(t || []) is not iterable" after
+      # Vercel's modifyConfig); 11.12 builds green. Lift when a release fixes it (FOU-859).
+      - dependency-name: "@sentry/nextjs"
+        versions: [">=11.13.0"]
       # engines.node is 24.x fleet-wide; @types/node must track the runtime major,
       # or TypeScript accepts APIs that do not exist in production.
       - dependency-name: "@types/node"
