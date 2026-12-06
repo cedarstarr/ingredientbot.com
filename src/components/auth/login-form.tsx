@@ -8,11 +8,14 @@ import { ChefHat } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { safeLocalPath } from '@/lib/utils'
 
 export function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const callbackUrl = searchParams.get('next') || '/kitchen'
+  // Same-origin paths only: an unchecked ?next= sent a freshly signed-in user to any
+  // URL an attacker put in a login link (open redirect).
+  const callbackUrl = safeLocalPath(searchParams.get('next')) ?? '/kitchen'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')

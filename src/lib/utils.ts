@@ -37,3 +37,19 @@ export function safeJsonLdString(value: unknown): string {
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029')
 }
+
+/**
+ * Returns `raw` only when it is a same-origin path ("/kitchen?x=1"), else null.
+ * Guards every place a caller-supplied string becomes a navigation target (the
+ * login `?next=` param, report links in the admin inbox). Rejects "//host" and
+ * "/\\host" (protocol-relative), absolute and javascript: URLs, and any control
+ * character — browsers strip tab/newline while parsing, so "/\t/evil.com"
+ * would otherwise resolve to "//evil.com".
+ */
+export function safeLocalPath(raw: string | null | undefined): string | null {
+  if (!raw || !raw.startsWith('/')) return null
+  if (raw.startsWith('//') || raw.includes('\\')) return null
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f]/.test(raw)) return null
+  return raw
+}

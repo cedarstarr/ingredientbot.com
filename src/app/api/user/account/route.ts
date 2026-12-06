@@ -5,6 +5,7 @@ import { sendAccountDeletedEmail } from '@/lib/email'
 import { logAuditEvent } from '@/lib/audit'
 import { authLimiter, rateLimitResponse, clientIp } from '@/lib/rate-limit'
 import bcrypt from 'bcryptjs'
+import { invalidatePublicRecipe } from '@/lib/public-content-cache'
 
 export async function DELETE(request: NextRequest) {
   // Rate-limit before bcrypt-compare. A stolen session cookie otherwise allows
@@ -21,7 +22,7 @@ export async function DELETE(request: NextRequest) {
 
   const body = await request.json().catch(() => null)
   const { password } = body ?? {}
-  if (!password) {
+  if (!password || typeof password !== 'string') {
     return NextResponse.json({ error: 'Password is required' }, { status: 400 })
   }
 
@@ -40,7 +41,16 @@ export async function DELETE(request: NextRequest) {
 
   void logAuditEvent(session.user.id, 'account_delete', null)
 
+  const shared = await prisma.recipe.findMany({
+    where: { userId: session.user.id, publicSlug: { not: null } },
+    select: { publicSlug: true },
+  })
+
   await prisma.user.delete({ where: { id: session.user.id } })
+
+  // A deleted account's shared recipes must stop serving now, not when the
+  // hour-long public cache lapses (same reason as recipe DELETE, FOU-852).
+  for (const r of shared) invalidatePublicRecipe(r.publicSlug)
 
   try {
     await sendAccountDeletedEmail(user.email, user.name ?? undefined)

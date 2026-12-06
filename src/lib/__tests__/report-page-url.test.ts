@@ -18,6 +18,12 @@ describe('normalizeReportPageUrl', () => {
     expect(normalizeReportPageUrl('/\\evil.com')).toBeNull()
   })
 
+  it('rejects an own-host URL whose path is protocol-relative, and control characters', () => {
+    expect(normalizeReportPageUrl('https://ingredientbot.com//evil.com/x')).toBeNull()
+    expect(normalizeReportPageUrl('/\t/evil.com')).toBeNull()
+    expect(normalizeReportPageUrl('/a\\b')).toBeNull()
+  })
+
   it('reduces a full URL on an own host to its path', () => {
     expect(normalizeReportPageUrl('https://ingredientbot.com/ingredients/tahini#a')).toBe('/ingredients/tahini#a')
     expect(normalizeReportPageUrl('https://www.ingredientbot.com/recipes?y=2')).toBe('/recipes?y=2')
