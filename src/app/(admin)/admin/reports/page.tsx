@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/admin'
-import { formatDate, cn } from '@/lib/utils'
+import { formatDate, cn, safeLocalPath } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import ReportTriage from './report-triage'
 
@@ -95,10 +95,14 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
                     <Badge variant={r.kind === 'content' ? 'default' : 'secondary'}>{r.kind}</Badge>
                   </td>
                   <td className="px-4 py-3">
-                    {r.pageUrl ? (
-                      <Link href={r.pageUrl} className="rounded font-mono text-xs text-primary hover:underline break-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    {/* FOU-911: re-check at render so rows stored before the write-side fix
+                        cannot become an off-site link; an unsafe value shows as plain text. */}
+                    {r.pageUrl && safeLocalPath(r.pageUrl) ? (
+                      <Link href={safeLocalPath(r.pageUrl)!} className="rounded font-mono text-xs text-primary hover:underline break-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         {r.pageUrl}
                       </Link>
+                    ) : r.pageUrl ? (
+                      <span className="font-mono text-xs text-muted-foreground break-all">{r.pageUrl}</span>
                     ) : (
                       <span className="text-xs text-muted-foreground">no page given</span>
                     )}

@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { sendEmail } from '@/lib/email'
 import { childLogger } from '@/lib/logger'
 import { getUnsubscribeUrl } from '@/lib/unsubscribe'
+import { isCronAuthorized } from '@/lib/cron-auth'
 
 export const maxDuration = 60
 
@@ -14,8 +15,7 @@ export async function GET(req: NextRequest) {
   if (!process.env.CRON_SECRET) {
     return NextResponse.json({ error: 'Cron not configured' }, { status: 503 })
   }
-  const cronSecret = req.headers.get('authorization')?.replace('Bearer ', '')
-  if (cronSecret !== process.env.CRON_SECRET) {
+  if (!isCronAuthorized(req.headers.get('authorization'), process.env.CRON_SECRET)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

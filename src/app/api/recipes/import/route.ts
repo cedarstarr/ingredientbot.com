@@ -9,6 +9,7 @@ import { startOfCurrentMonth } from '@/lib/date-utils'
 import { isPublicUrl, readTextCapped } from '@/lib/ssrf'
 import { isOverFreeLimit, FREE_TIER_MONTHLY_RECIPES } from '@/lib/limits'
 import { withMonthlyQuota } from '@/lib/recipe-quota'
+import { importSaveSchema } from '@/lib/input-limits'
 
 export const maxDuration = 60
 
@@ -73,20 +74,13 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const rd = body.recipeData as {
-      title: string
-      description?: string
-      servings?: number
-      prepTimeMin?: number
-      cookTimeMin?: number
-      cuisine?: string
-      difficulty?: string
-      ingredients?: { name: string; amount: string; unit: string }[]
-      steps?: string[]
-      notes?: string
-      nutrition?: { calories: number; protein: number; fat: number; carbs: number; fiber: number }
-      dietaryTags?: string[]
+    // FOU-869: recipeData comes back from the client, so it is parsed (and coerced) here
+    // rather than trusted; only the parsed object is persisted.
+    const parsedRd = importSaveSchema.safeParse(body.recipeData)
+    if (!parsedRd.success) {
+      return Response.json({ error: parsedRd.error.issues[0]?.message ?? 'Invalid recipe data' }, { status: 400 })
     }
+    const rd = parsedRd.data
 
     const rawText = [
       `# ${rd.title}`,

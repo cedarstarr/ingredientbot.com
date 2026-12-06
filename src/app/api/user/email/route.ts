@@ -50,17 +50,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Same as current email' }, { status: 400 })
     }
 
+    // Password first: answering "already in use" before it let a hijacked session probe
+    // which addresses have accounts without knowing the password.
+    const passwordMatch = await bcrypt.compare(currentPassword, user.password)
+    if (!passwordMatch) {
+      return NextResponse.json({ error: 'Incorrect password' }, { status: 401 })
+    }
+
     const existing = await prisma.user.findUnique({
       where: { email: newEmail },
       select: { id: true },
     })
     if (existing) {
       return NextResponse.json({ error: 'Email already in use' }, { status: 400 })
-    }
-
-    const passwordMatch = await bcrypt.compare(currentPassword, user.password)
-    if (!passwordMatch) {
-      return NextResponse.json({ error: 'Incorrect password' }, { status: 401 })
     }
 
     const token = randomBytes(32).toString('hex')

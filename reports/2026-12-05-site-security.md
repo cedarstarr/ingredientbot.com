@@ -43,3 +43,19 @@ Rows already stored before the fix: any `ErrorReport.pageUrl` beginning `//` wou
 - `npx vitest run src/lib/__tests__/report-page-url.test.ts`: 8 passed.
 - `npm run build` (env read from the shared checkout, not copied): succeeded.
 - Not exercised in a browser: the login redirect and the admin link fixes are covered by type-check, the unit test and reading the code, not by an E2E run.
+
+## Follow-up (2026-12-06)
+
+Filed: FOU-907 (#6 isAdmin in JWT), FOU-908 (#7 cron secret), FOU-909 (#8 email-change sessions), FOU-910 (#9 dependency advisories), FOU-911 (pre-fix `ErrorReport.pageUrl` rows), all LOW. FOU-869 was already open.
+
+Fixed:
+- FOU-869: `importSaveSchema` in `src/lib/input-limits.ts` parses save-mode `recipeData` before it is written; it coerces the loose shapes the LLM extraction returns (numeric strings, nulls, "Easy", numeric amounts), drops unreadable values to defaults, strips unknown keys, and 400s only on a missing title, wrong container types or oversized fields. Only the parsed object is persisted.
+- FOU-907: the per-request `sessionsRevokedAt` lookup in the jwt callback now also refreshes `isAdmin`.
+- FOU-908: new `src/lib/cron-auth.ts` (`Bearer` required, constant-time digest compare), used by both cron routes.
+- FOU-911: `/admin/reports` re-checks `pageUrl` with `safeLocalPath()` at render; an unsafe stored value shows as plain text, so old rows are neutralised without querying or editing the data.
+- FOU-909 (part 2 only): `user/email` checks the password before answering "Email already in use".
+- FOU-910 (partial): `npm audit fix` without `--force` took `--omit=dev` advisories from 13 to 8; the rest need upstream releases.
+
+Waiting on Cedar: FOU-909 (revoke all sessions, including the requesting device, when an email change is confirmed?), FOU-910 (stays open for upstream fixes).
+
+Verification: `npx prisma generate && npx tsc --noEmit` clean; `npx vitest run` 30 files / 371 tests passed (new `cron-auth.test.ts`, new import-schema cases in `input-limits.test.ts`); `npm run build` succeeded after `npm ci` on the updated lockfile.

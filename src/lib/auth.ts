@@ -157,12 +157,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         try {
           const dbUser = await prisma.user.findUnique({
             where: { id: token.id as string },
-            select: { sessionsRevokedAt: true },
+            select: { sessionsRevokedAt: true, isAdmin: true },
           })
           if (dbUser?.sessionsRevokedAt && token.iat &&
               dbUser.sessionsRevokedAt.getTime() > (token.iat as number) * 1000) {
             return { ...token, invalid: true }
           }
+          // Re-read isAdmin on the same query so a demotion takes effect on the next
+          // request instead of lingering until the token expires.
+          if (dbUser) token.isAdmin = dbUser.isAdmin
         } catch {
           // DB query may fail in Edge Runtime; skip gracefully
         }
