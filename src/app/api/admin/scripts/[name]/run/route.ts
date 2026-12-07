@@ -51,8 +51,10 @@ export async function POST(
   const startTime = Date.now()
 
   try {
+    // chose the pinned local binary over `npx tsx` so nothing is downloaded at run time (FOU-935)
+    const tsxBin = path.join(process.cwd(), 'node_modules', '.bin', 'tsx')
     const { stdout, stderr } = await execAsync(
-      `npx tsx "${scriptPath}"`,
+      `"${tsxBin}" "${scriptPath}"`,
       {
         cwd: process.cwd(),
         timeout: 60000,
