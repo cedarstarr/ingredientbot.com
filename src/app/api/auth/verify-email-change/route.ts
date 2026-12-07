@@ -1,6 +1,8 @@
-import { NextRequest } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
+import { auth } from '@/lib/auth'
+import { reissueCurrentSession } from '@/lib/session-revocation'
 import { logAuditEvent } from '@/lib/audit'
 import { authLimiter, clientIp } from '@/lib/rate-limit'
 
@@ -24,6 +26,8 @@ export async function GET(req: NextRequest) {
   // rather than a bare 500 that loses the user mid-flow.
   let userId: string
   let pendingEmail: string
+  let revokedAt: Date
+  let keepCurrent = false
   try {
     const user = await prisma.user.findUnique({
       where: { emailChangeToken: token },
@@ -55,6 +59,14 @@ export async function GET(req: NextRequest) {
       redirect('/settings?error=email_taken')
     }
 
+    // The link is often opened in a different browser or mail app, so only keep this
+    // browser signed in when it already holds a live session for the same account.
+    const session = await auth()
+    keepCurrent = session?.user?.id === user.id
+
+    // Revoke every other session (FOU-909): one an attacker already holds must not
+    // survive the owner moving the account to a new address. Matches password change.
+    revokedAt = new Date()
     await prisma.user.update({
       where: { id: user.id },
       data: {
@@ -62,6 +74,7 @@ export async function GET(req: NextRequest) {
         pendingEmail: null,
         emailChangeToken: null,
         emailChangeExpiry: null,
+        sessionsRevokedAt: revokedAt,
       },
     })
 
@@ -77,5 +90,10 @@ export async function GET(req: NextRequest) {
 
   void logAuditEvent(userId, 'email_change_confirmed', ip, { email: pendingEmail })
 
-  redirect('/settings?email_changed=1')
+  const res = NextResponse.redirect(new URL('/settings?email_changed=1', req.nextUrl.origin))
+  if (keepCurrent) {
+    // Failure here just leaves this browser signed out too — the safe direction.
+    await reissueCurrentSession(req, res, userId, revokedAt, { email: pendingEmail }).catch(() => false)
+  }
+  return res
 }

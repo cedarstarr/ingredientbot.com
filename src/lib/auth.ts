@@ -9,6 +9,7 @@ import { logAuditEvent } from "@/lib/audit"
 import { authConfig } from "@/lib/auth.config"
 import { authLimiter, clientIp } from "@/lib/rate-limit"
 import { computeLockoutMinutes, isLockedOut } from "@/lib/login-lockout"
+import { isSessionRevoked } from "@/lib/session-revocation"
 
 // NextAuth's credentials handler is owned by the auth library and is not covered
 // by our per-route limiter wrappers. Rate-limit inside `authorize()` so brute-force
@@ -126,13 +127,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.id = user.id
         const dbUser = await prisma.user.findUnique({
           where: { id: user.id },
-          select: { isAdmin: true, emailVerified: true, sessionsRevokedAt: true },
+          select: { isAdmin: true, emailVerified: true },
         })
+        // A fresh sign-in: stamp the time revocation is measured against (see
+        // session-revocation.ts — iat is refreshed on every re-encode and cannot be used).
+        token.authTime = Date.now()
         if (dbUser) {
-          if (dbUser.sessionsRevokedAt && token.iat &&
-              dbUser.sessionsRevokedAt.getTime() > (token.iat as number) * 1000) {
-            return { ...token, invalid: true }
-          }
           token.isAdmin = dbUser.isAdmin
           token.emailVerified = dbUser.emailVerified
         }
@@ -144,8 +144,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           select: { isAdmin: true, emailVerified: true, sessionsRevokedAt: true },
         })
         if (dbUser) {
-          if (dbUser.sessionsRevokedAt && token.iat &&
-              dbUser.sessionsRevokedAt.getTime() > (token.iat as number) * 1000) {
+          if (isSessionRevoked(dbUser.sessionsRevokedAt, token)) {
             return { ...token, invalid: true }
           }
           token.isAdmin = dbUser.isAdmin
@@ -159,8 +158,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             where: { id: token.id as string },
             select: { sessionsRevokedAt: true, isAdmin: true },
           })
-          if (dbUser?.sessionsRevokedAt && token.iat &&
-              dbUser.sessionsRevokedAt.getTime() > (token.iat as number) * 1000) {
+          if (dbUser && isSessionRevoked(dbUser.sessionsRevokedAt, token)) {
             return { ...token, invalid: true }
           }
           // Re-read isAdmin on the same query so a demotion takes effect on the next

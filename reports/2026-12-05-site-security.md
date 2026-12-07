@@ -59,3 +59,10 @@ Fixed:
 Waiting on Cedar: FOU-909 (revoke all sessions, including the requesting device, when an email change is confirmed?), FOU-910 (stays open for upstream fixes).
 
 Verification: `npx prisma generate && npx tsc --noEmit` clean; `npx vitest run` 30 files / 371 tests passed (new `cron-auth.test.ts`, new import-schema cases in `input-limits.test.ts`); `npm run build` succeeded after `npm ci` on the updated lockfile.
+
+## Decisions 2026-12-06
+
+- FOU-909 (part 1), Cedar: revoke every other session on a confirmed email change, keep the current one. `verify-email-change` now sets `sessionsRevokedAt`. If the browser that opens the link already holds a live session for the same account, `reissueCurrentSession()` (`src/lib/session-revocation.ts`) re-issues that browser's cookie so it stays signed in. Any other browser or mail app is signed out with the rest.
+- Found while doing it: revocation was being undone. The middleware's NextAuth wrapper re-encodes the session cookie on every request, and each re-encode stamps a fresh `iat`. The revocation check compared against `iat`, so a revoked session that made one more request came back valid. This hit password change, reset and sign-out-all too. The check now compares against `authTime`, a claim set at sign-in that re-encoding keeps unchanged (`isSessionRevoked()`). Tokens issued before this change have no `authTime`. Users who have ever revoked sessions are signed out once.
+
+Verification: `npx tsc --noEmit` clean; `npx vitest run` 380 tests passed, including the new `session-revocation.test.ts` (encode/decode round-trip, wrong user, no cookie, invalid token, legacy token); `npm run build` succeeded.

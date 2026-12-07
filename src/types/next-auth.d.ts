@@ -22,6 +22,8 @@ declare module "next-auth/jwt" {
     isAdmin: boolean
     emailVerified?: Date | null
     iat?: number
+    /** ms epoch of sign-in or deliberate re-issue; what revocation compares against */
+    authTime?: number
     sessionsRevokedAt?: Date | null
   }
 }
