@@ -16,7 +16,7 @@ test.describe('Ingredient glossary', () => {
     await page.waitForLoadState('domcontentloaded')
     expect(res?.status()).not.toBe(500)
 
-    await expect(page.getByTestId('ingredients-index-heading')).toBeVisible()
+    await expect(page.getByRole('main').getByTestId('ingredients-index-heading')).toBeVisible()
 
     // Data-dependent: assert whichever of the two states the client renders,
     // rather than assuming staging always has ingredients seeded.

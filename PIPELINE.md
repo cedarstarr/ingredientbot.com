@@ -5,7 +5,7 @@
 **Monetization**: Freemium — free recipe limit, Pro for unlimited
 **Created**: 2026-04-06
 **Design System**: Claude design system installed (2026-05-03)
-**Last Updated**: 2026-12-09 (/qa-db run)
+**Last Updated**: 2026-12-09 (/qa-e2e run)
 
 ---
 
@@ -35,7 +35,7 @@
 | 20 | Performance Audit | /qa-perf | STALE | 4 | 2026-10-01 | [view](reports/2026-10-01-site-perf.md) |
 | 21 | SEO Audit | /qa-seo | STALE | 2 | 2026-07-13 | [view](reports/2026-04-19-site-seo.md) |
 | 22 | Accessibility Audit | /qa-a11y | STALE | 2 | 2026-07-15 | [view](reports/2026-07-15-qa-a11y.md) |
-| 23 | E2E Gate | /qa-e2e | DONE | 25 | 2026-11-28 | [view](reports/2026-10-18-qa-e2e.md) |
+| 23 | E2E Gate | /qa-e2e | DONE | 26 | 2026-12-09 | [view](reports/2026-10-18-qa-e2e.md) |
 | 24 | Env Sync | /ops-env-sync | PENDING | 0 | — | — |
 | 25 | Domain Health | /ops-domain-health | PENDING | 0 | — | — |
 | 26 | Lighthouse | /ops-lighthouse | PENDING | 0 | — | — |
@@ -44,7 +44,7 @@
 
 **Progress: 22/28 stages complete (1 skipped)**
 
-**Last Updated**: 2026-12-09 (/qa-db run)
+**Last Updated**: 2026-12-09 (/qa-e2e run)
 
 ---
 
@@ -174,3 +174,4 @@
 | 2026-12-05 | /qa-security | 35m | SUCCESS | 9 issues found (0 CRITICAL, 0 HIGH, 3 MEDIUM, 6 LOW), 4 fixed (2 MEDIUM + 2 LOW): login ?next= open redirect, off-site link via report pageUrl, account-delete cache invalidation; 1 MEDIUM deferred to FOU-869 [view](reports/2026-12-05-site-security.md) |
 | 2026-12-09 | /qa-bugs | 3m | SUCCESS | 5 bugs found, 2 fixed; FOU-958 filed [view](reports/2026-12-08-site-bugs.md) |
 | 2026-12-09 | /qa-db | 2m | SUCCESS | 3 issues found, 1 fixed; FOU-962, FOU-963 filed [view](reports/2026-12-09-site-db.md) |
+| 2026-12-09 | /qa-e2e | 25m | SUCCESS | 1 fail cleared: SSR-doubled heading scoped via main [view](reports/2026-10-18-qa-e2e.md) |
