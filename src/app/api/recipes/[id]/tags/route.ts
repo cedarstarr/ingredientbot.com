@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { readJson, BAD_JSON } from '@/lib/read-json'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
@@ -14,7 +15,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   })
   if (!recipe) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-  const { tags } = await req.json()
+  const parsed = await readJson(req)
+  if (!parsed) return NextResponse.json(BAD_JSON, { status: 400 })
+  const { tags } = parsed
   if (!Array.isArray(tags)) return NextResponse.json({ error: 'tags must be an array' }, { status: 400 })
 
   // Deduplicate + trim + lowercase

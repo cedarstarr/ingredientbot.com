@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { readJson, BAD_JSON } from '@/lib/read-json'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { generateText } from 'ai'
@@ -23,7 +24,8 @@ export async function POST(req: NextRequest) {
   const { success } = await aiLimiter.check(ip)
   if (!success) return Response.json({ error: 'Too many requests' }, { status: 429 })
 
-  const body = await req.json()
+  const body = await readJson(req)
+  if (!body) return Response.json(BAD_JSON, { status: 400 })
   const { url, save } = body as { url?: string; save?: boolean; recipeData?: Record<string, unknown> }
 
   if (process.env.PLAYWRIGHT_TEST === 'true') {

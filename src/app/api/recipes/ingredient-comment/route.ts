@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { readJson, BAD_JSON } from '@/lib/read-json'
 import { auth } from '@/lib/auth'
 import { generateText } from 'ai'
 import { trackedModel } from '@/lib/ai'
@@ -25,7 +26,9 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: 'AI service not configured' }, { status: 503 })
   }
 
-  const { recipeTitle, ingredient, action } = await req.json()
+  const parsed = await readJson(req)
+  if (!parsed) return Response.json(BAD_JSON, { status: 400 })
+  const { recipeTitle, ingredient, action } = parsed
 
   // Comments are deterministic for the same (action, ingredient, recipeTitle) tuple.
   const inputHash = sha256(canonicalize({ action, ingredient, recipeTitle }))
