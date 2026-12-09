@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { readJson, BAD_JSON } from '@/lib/read-json'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
@@ -10,7 +11,8 @@ export async function PATCH(
   if (!session?.user) return new Response('Unauthorized', { status: 401 })
 
   const { id } = await params
-  const body = await req.json()
+  const body = await readJson(req)
+  if (!body) return Response.json(BAD_JSON, { status: 400 })
 
   try {
     const item = await prisma.pantryItem.findUnique({

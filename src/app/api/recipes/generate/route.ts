@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { readJson, BAD_JSON } from '@/lib/read-json'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { streamText } from 'ai'
@@ -20,7 +21,8 @@ export async function POST(req: NextRequest) {
   const { success } = await aiLimiter.check(ip)
   if (!success) return new Response('Too many requests', { status: 429 })
 
-  const body = await req.json()
+  const body = await readJson(req)
+  if (!body) return Response.json(BAD_JSON, { status: 400 })
   if (exceedsLimits(generateInputSchema, body)) {
     return new Response('Input too large or malformed', { status: 400 })
   }

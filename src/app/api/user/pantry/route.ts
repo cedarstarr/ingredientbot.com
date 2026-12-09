@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { readJson, BAD_JSON } from '@/lib/read-json'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
@@ -22,7 +23,8 @@ export async function POST(req: NextRequest) {
   const session = await auth()
   if (!session?.user) return new Response('Unauthorized', { status: 401 })
 
-  const body = await req.json()
+  const body = await readJson(req)
+  if (!body) return Response.json(BAD_JSON, { status: 400 })
   const ingredient = typeof body.ingredient === 'string' ? body.ingredient.trim().toLowerCase() : ''
   // F26: optional expiry date — parse and validate if provided
   const expiresAt = body.expiresAt ? new Date(body.expiresAt) : null

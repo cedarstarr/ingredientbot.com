@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { readJson, BAD_JSON } from '@/lib/read-json'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
@@ -26,7 +27,9 @@ export async function POST(req: NextRequest) {
   const session = await auth()
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { name, description, color } = await req.json()
+  const parsed = await readJson(req)
+  if (!parsed) return NextResponse.json(BAD_JSON, { status: 400 })
+  const { name, description, color } = parsed
   if (!name?.trim()) return NextResponse.json({ error: 'Name is required' }, { status: 400 })
 
   try {

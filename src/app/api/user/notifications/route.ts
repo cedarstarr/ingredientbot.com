@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { readJson, BAD_JSON } from '@/lib/read-json'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
@@ -25,7 +26,9 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const { notifyMarketing, notifyProduct } = await request.json()
+  const parsed = await readJson(request)
+  if (!parsed) return NextResponse.json(BAD_JSON, { status: 400 })
+  const { notifyMarketing, notifyProduct } = parsed
 
   try {
     await prisma.user.update({

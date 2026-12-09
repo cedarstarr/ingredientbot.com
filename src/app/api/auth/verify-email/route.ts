@@ -36,14 +36,16 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Token expired' }, { status: 400 })
     }
 
-    await prisma.user.update({
-      where: { email },
-      data: { emailVerified: new Date() },
-    })
-
-    await prisma.verificationToken.delete({
-      where: { identifier_token: { identifier: email, token } },
-    })
+    // One transaction so a failed token delete cannot leave a reusable token behind
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { email },
+        data: { emailVerified: new Date() },
+      }),
+      prisma.verificationToken.delete({
+        where: { identifier_token: { identifier: email, token } },
+      }),
+    ])
 
     return NextResponse.json({ message: 'Email verified' })
   } catch {

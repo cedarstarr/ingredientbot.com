@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { readJson, BAD_JSON } from '@/lib/read-json'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { MealType } from '@/generated/prisma/client'
@@ -40,7 +41,8 @@ export async function PUT(req: NextRequest) {
   const session = await auth()
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const body = await req.json()
+  const body = await readJson(req)
+  if (!body) return NextResponse.json(BAD_JSON, { status: 400 })
   const { weekStart, dayOfWeek, mealType, recipeId } = body as {
     weekStart: string
     dayOfWeek: number

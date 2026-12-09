@@ -50,17 +50,26 @@ export async function POST(request: NextRequest) {
   // Without this an attacker who stole a session cookie keeps access after the user resets their password.
   // Also clears any forced-password-change flag — a reset already establishes a
   // fresh, policy-compliant password, so there's nothing left to force.
-  const user = await prisma.user.update({
-    where: { email: resetToken.email },
-    data: {
-      password: hashedPassword,
-      sessionsRevokedAt: new Date(),
-      mustChangePassword: false,
-      passwordChangedAt: new Date(),
-    },
-  })
-
-  await prisma.passwordResetToken.delete({ where: { token } })
+  // Token delete + password update commit together, delete first: a concurrent
+  // replay of the same token fails its delete (P2025) and rolls back, so one
+  // token can only ever set one password.
+  let user
+  try {
+    ;[, user] = await prisma.$transaction([
+      prisma.passwordResetToken.delete({ where: { token } }),
+      prisma.user.update({
+        where: { email: resetToken.email },
+        data: {
+          password: hashedPassword,
+          sessionsRevokedAt: new Date(),
+          mustChangePassword: false,
+          passwordChangedAt: new Date(),
+        },
+      }),
+    ])
+  } catch {
+    return NextResponse.json({ error: 'Invalid or expired token' }, { status: 400 })
+  }
 
   void logAuditEvent(user.id, 'password_reset', ip)
   try {
