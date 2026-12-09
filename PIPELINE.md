@@ -5,7 +5,7 @@
 **Monetization**: Freemium — free recipe limit, Pro for unlimited
 **Created**: 2026-04-06
 **Design System**: Claude design system installed (2026-05-03)
-**Last Updated**: 2026-12-05 (/qa-security run)
+**Last Updated**: 2026-12-09 (/qa-bugs run)
 
 ---
 
@@ -22,7 +22,7 @@
 | 7 | Write Tests | /qa-spec-reconcile | DONE | 11 | 2026-06-30 | [view](reports/2026-07-01-qa-spec-reconcile.md) |
 | 8 | Verify Build | /qa-spec-fix | DONE | 2 | 2026-05-03 | [view](reports/2026-05-03-tests-fix.md) |
 | 9 | Database Review | /qa-db | DONE | 4 | 2026-06-03 | [view](reports/2026-06-04-site-db.md) |
-| 10 | QA / Bug Check | /qa-bugs | STALE | 9 | 2026-11-21 | [view](reports/2026-10-31-site-bugs.md) |
+| 10 | QA / Bug Check | /qa-bugs | DONE | 10 | 2026-12-09 | [view](reports/2026-12-08-site-bugs.md) |
 | 11 | Button Audit | /qa-button-fix | DONE | 2 | 2026-11-27 | [view](reports/2026-07-19-qa-buttons.md) |
 | 12 | Re-verify Tests | /qa-spec-fix | DONE | 2 | 2026-05-03 | [view](reports/2026-05-03-tests-fix.md) |
 | 13 | Security Hardening | /qa-security | DONE | 10 | 2026-12-05 | [view](reports/2026-12-05-site-security.md) |
@@ -44,7 +44,7 @@
 
 **Progress: 22/28 stages complete (1 skipped)**
 
-**Last Updated**: 2026-12-05 (/qa-security run)
+**Last Updated**: 2026-12-09 (/qa-bugs run)
 
 ---
 
@@ -172,3 +172,4 @@
 | 2026-11-27 | /qa-button-fix | 6m | SUCCESS | all rows pass on staging (gurumind/jetsetfx AI rows passed after AI broker redeploy) [view](reports/2026-07-19-qa-buttons.md) |
 | 2026-11-28 | /qa-e2e | 45m | SUCCESS | allergen 500 fixed (force-dynamic, 4d914d8); new admin-reports + unsubscribe-invalid specs [view](reports/2026-10-18-qa-e2e.md) |
 | 2026-12-05 | /qa-security | 35m | SUCCESS | 9 issues found (0 CRITICAL, 0 HIGH, 3 MEDIUM, 6 LOW), 4 fixed (2 MEDIUM + 2 LOW): login ?next= open redirect, off-site link via report pageUrl, account-delete cache invalidation; 1 MEDIUM deferred to FOU-869 [view](reports/2026-12-05-site-security.md) |
+| 2026-12-09 | /qa-bugs | 3m | SUCCESS | 5 bugs found, 2 fixed; FOU-958 filed [view](reports/2026-12-08-site-bugs.md) |
