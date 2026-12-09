@@ -33,8 +33,10 @@ export async function POST(request: NextRequest) {
   const token = crypto.randomBytes(32).toString('hex')
   const expires = new Date(Date.now() + 3600000) // 1 hour
 
-  await prisma.passwordResetToken.deleteMany({ where: { email } })
-  await prisma.passwordResetToken.create({ data: { email, token, expires } })
+  await prisma.$transaction([
+    prisma.passwordResetToken.deleteMany({ where: { email } }),
+    prisma.passwordResetToken.create({ data: { email, token, expires } }),
+  ])
 
   try {
     await sendPasswordResetEmail(email, token)
