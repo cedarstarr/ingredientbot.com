@@ -5,7 +5,7 @@
 **Monetization**: Freemium — free recipe limit, Pro for unlimited
 **Created**: 2026-04-06
 **Design System**: Claude design system installed (2026-05-03)
-**Last Updated**: 2026-12-09 (/qa-e2e run)
+**Last Updated**: 2026-12-09 (/qa-resilience run)
 
 ---
 
@@ -26,7 +26,7 @@
 | 11 | Button Audit | /qa-button-fix | DONE | 2 | 2026-11-27 | [view](reports/2026-07-19-qa-buttons.md) |
 | 12 | Re-verify Tests | /qa-spec-fix | DONE | 2 | 2026-05-03 | [view](reports/2026-05-03-tests-fix.md) |
 | 13 | Security Hardening | /qa-security | DONE | 10 | 2026-12-05 | [view](reports/2026-12-05-site-security.md) |
-| 14 | Resilience Audit | /qa-resilience | STALE | 7 | 2026-11-23 | [view](reports/2026-09-27-qa-resilience.md) |
+| 14 | Resilience Audit | /qa-resilience | DONE | 8 | 2026-12-09 | [view](reports/2026-09-27-qa-resilience.md) |
 | 15 | AI Completion Audit | /qa-ai-completion | STALE | 1 | 2026-08-09 | — |
 | 16 | Design System Install | /design-implement | STALE | 2 | 2026-06-25 | [view](reports/2026-04-18-site-design.md) |
 | 17 | Token Hygiene | /qa-tokens | STALE | 6 | 2026-06-24 | [view](reports/2026-06-24-qa-tokens.md) |
@@ -44,7 +44,7 @@
 
 **Progress: 22/28 stages complete (1 skipped)**
 
-**Last Updated**: 2026-12-09 (/qa-e2e run)
+**Last Updated**: 2026-12-09 (/qa-resilience run)
 
 ---
 
@@ -175,3 +175,4 @@
 | 2026-12-09 | /qa-bugs | 3m | SUCCESS | 5 bugs found, 2 fixed; FOU-958 filed [view](reports/2026-12-08-site-bugs.md) |
 | 2026-12-09 | /qa-db | 2m | SUCCESS | 3 issues found, 1 fixed; FOU-962, FOU-963 filed [view](reports/2026-12-09-site-db.md) |
 | 2026-12-09 | /qa-e2e | 25m | SUCCESS | 1 fail cleared: SSR-doubled heading scoped via main [view](reports/2026-10-18-qa-e2e.md) |
+| 2026-12-09 | /qa-resilience | 5m | SUCCESS | clean - no resilience findings [view](reports/2026-09-27-qa-resilience.md) |
