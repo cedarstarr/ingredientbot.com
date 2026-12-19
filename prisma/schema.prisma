@@ -256,7 +256,7 @@ model Recipe {
   // when they are not.
   nonStapleIngredientCount Int @default(0) @map("non_staple_ingredient_count")
 
-  @@index([userId])
+  @@index([userId, createdAt(sort: Desc)])
   @@index([collectionId])
   // Reverse search scans public recipes and orders by the extras proxy.
   @@index([isPublic, nonStapleIngredientCount])
