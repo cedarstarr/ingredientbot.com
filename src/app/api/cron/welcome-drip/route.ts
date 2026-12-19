@@ -4,6 +4,7 @@ import { sendWelcomeEmail } from '@/lib/email'
 import { childLogger } from '@/lib/logger'
 import { getUnsubscribeUrl } from '@/lib/unsubscribe'
 import { isCronAuthorized } from '@/lib/cron-auth'
+import { pruneStaleRows } from '@/lib/retention'
 
 export const maxDuration = 60
 
@@ -83,6 +84,12 @@ export async function GET(req: NextRequest) {
       })
     }
 
+    // FOU-963: daily retention sweep; never fails the email job.
+    const pruned = await pruneStaleRows().catch((err) => {
+      log.error({ err }, '[welcome-drip] Retention prune failed')
+      return null
+    })
+
     // Log job run
     await prisma.jobRun.create({
       data: {
@@ -91,7 +98,7 @@ export async function GET(req: NextRequest) {
         finishedAt: new Date(),
         durationMs: Date.now() - start,
         success: failed === 0,
-        result: { total: newUsers.length, sent, failed, errors: errors.slice(0, 10) }
+        result: { total: newUsers.length, sent, failed, errors: errors.slice(0, 10), pruned }
       }
     })
 
