@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { readJson, BAD_JSON } from '@/lib/read-json'
 import type { Prisma } from '@/generated/prisma/client'
 import { generateText } from 'ai'
 import { dietaryModel, hasAllergenRestriction } from '@/lib/ai'
@@ -25,7 +26,9 @@ export async function POST(
   })
   if (!recipe) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-  const { diet } = await req.json()
+  const body = await readJson(req)
+  if (!body) return NextResponse.json(BAD_JSON, { status: 400 })
+  const { diet } = body
   const validDiets = ['gluten-free', 'vegan', 'keto', 'dairy-free', 'nut-free']
   if (!diet || !validDiets.includes(diet)) {
     return NextResponse.json(

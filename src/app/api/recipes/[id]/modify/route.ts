@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { readJson, BAD_JSON } from '@/lib/read-json'
 import { streamText } from 'ai'
 import { dietaryModel, hasAllergenRestriction } from '@/lib/ai'
 import { aiLimiter, clientIp } from '@/lib/rate-limit'
@@ -49,7 +50,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     })
   }
 
-  const body = await req.json()
+  const body = await readJson(req)
+  if (!body) return Response.json(BAD_JSON, { status: 400 })
   if (exceedsLimits(modifyInputSchema, body)) return new Response('Input too large or malformed', { status: 400 })
   const { action, targetServings, targetMethod } = body
 

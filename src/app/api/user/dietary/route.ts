@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { readJson, BAD_JSON } from '@/lib/read-json'
 import { dietaryProfileInputSchema, exceedsLimits } from '@/lib/input-limits'
 
 // F79: medical dietary flags (low-sodium / low-FODMAP / diabetes-friendly) — persisted on DietaryProfile
@@ -41,7 +42,8 @@ export async function PATCH(req: NextRequest) {
   const session = await auth()
   if (!session?.user) return new Response('Unauthorized', { status: 401 })
 
-  const body = await req.json()
+  const body = await readJson(req)
+  if (!body) return Response.json(BAD_JSON, { status: 400 })
   if (exceedsLimits(dietaryProfileInputSchema, body)) {
     return Response.json({ error: 'Profile fields too large' }, { status: 400 })
   }
