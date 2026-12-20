@@ -28,7 +28,8 @@ test.describe('Recipe Collections (authenticated)', () => {
 
   test('New Collection button is present and opens create dialog', async ({ page }) => {
     await page.goto('/collections')
-    const newBtn = page.getByTestId('collections-new-btn')
+    // Scoped through <main> for the same SSR stream-doubling reason as the heading test above.
+    const newBtn = page.getByRole('main').getByTestId('collections-new-btn')
     await expect(newBtn).toBeVisible({ timeout: 10_000 })
     await newBtn.click()
     // Dialog opens with name input
